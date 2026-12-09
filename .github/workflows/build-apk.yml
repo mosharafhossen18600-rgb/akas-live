@@ -1,0 +1,45 @@
+name: Build Akah Live APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Android প্রজেক্ট ফাইল তৈরি
+        run: flutter create --org com.akah --project-name akah_live --platforms android .
+
+      - name: পারমিশন ও minSdk ঠিক করা
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i '/<application/e cat android_patch/permissions.xml' "$M"
+          if [[ "${{ vars.SERVER_URL }}" == http://* ]]; then
+            sed -i 's#<application#<application android:usesCleartextTraffic="true"#' "$M"
+          fi
+          for f in android/app/build.gradle android/app/build.gradle.kts; do
+            [ -f "$f" ] && sed -i -E 's/minSdk(Version)?( =)? ?flutter\.minSdkVersion/minSdk\1\2 24/' "$f" || true
+          done
+
+      - run: flutter pub get
+
+      - name: APK বিল্ড
+        run: flutter build apk --release --dart-define=SERVER_URL=${{ vars.SERVER_URL }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: akah-live-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
