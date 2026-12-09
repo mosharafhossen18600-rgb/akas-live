@@ -1,0 +1,18 @@
+<!-- android/app/src/main/AndroidManifest.xml
+     <manifest ...> ট্যাগের ভেতরে, <application> এর আগে এগুলো যোগ করুন: -->
+<uses-feature android:name="android.hardware.camera" android:required="false"/>
+<uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
+<uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.CAMERA"/>
+<uses-permission android:name="android.permission.RECORD_AUDIO"/>
+<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+<uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
+<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+<uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+
+<!-- তারপর <application ...> ট্যাগে শুধু টেস্টের সময় (http সার্ভারের জন্য) এটি যোগ করুন:
+     android:usesCleartextTraffic="true"
+     ডেপ্লয় করার পর https ব্যবহার করলে এটি মুছে দিন। -->
+
+<!-- android/app/build.gradle(.kts) এ minSdk কমপক্ষে 21 করুন -->
