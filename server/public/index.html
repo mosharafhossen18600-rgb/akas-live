@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Akah Live</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#12102b;--sf:#1d1a40;--tx:#f1eeff;--mu:#a29cc9;--ac:#ff5d7a;--gd:#f5a524;--ln:#2e2a5c}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:'Hind Siliguri',system-ui,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
+.logo{font-size:24px;font-weight:700}.logo b{color:var(--ac)}
+.sp{flex:1}
+.btn{background:var(--ac);color:#fff;border-radius:99px;padding:8px 16px;font-weight:600}
+.btn.g{background:var(--gd);color:#241400}.btn.o{background:none;border:1px solid var(--ln)}
+.me{display:flex;align-items:center;gap:8px}.me img{width:32px;height:32px;border-radius:50%}
+.chip{background:var(--sf);border-radius:99px;padding:4px 12px;font-size:14px}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto}
+.tabs button{background:none;border:1px solid var(--ln);color:var(--mu);border-radius:99px;padding:6px 16px;white-space:nowrap}
+.tabs button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;text-align:left;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff}
+.card .big{position:absolute;inset:0;display:grid;place-items:center;font-size:72px;font-weight:700;opacity:.3}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.7))}
+.card>*:not(.big){position:relative;z-index:1}
+.card .tag{position:absolute;top:10px;left:10px;background:var(--ac);border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;z-index:1}
+.empty{text-align:center;color:var(--mu);padding:60px 16px;line-height:1.8;white-space:pre-line}
+dialog{background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:16px;padding:20px;width:min(92vw,380px)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{margin-bottom:12px}
+dialog input[type=text]{width:100%;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit;margin-bottom:10px}
+.seg{display:flex;gap:8px;margin-bottom:14px}.seg label{flex:1;border:1px solid var(--ln);border-radius:12px;padding:10px;text-align:center;cursor:pointer}
+.seg input{display:none}.seg input:checked+span{color:var(--gd);font-weight:700}
+.row{display:flex;gap:8px;justify-content:flex-end}
+#room{position:fixed;inset:0;z-index:20;background:linear-gradient(160deg,#3b2a8c,#1a1640);display:flex;flex-direction:column}
+#room[hidden]{display:none}
+#stage{position:absolute;inset:0}#stage video{width:100%;height:100%;object-fit:cover}
+.top,.bar{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 16px}
+.top{background:linear-gradient(rgba(0,0,0,.6),transparent)}
+.top .x{margin-left:auto;background:rgba(0,0,0,.45);border-radius:50%;width:38px;height:38px}
+.badge{background:var(--ac);border-radius:6px;padding:0 8px;font-size:12px;font-weight:700}
+#seats{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:16px;overflow-y:auto}
+.seat{width:84px;text-align:center;font-size:13px}
+.av{width:64px;height:64px;border-radius:50%;margin:0 auto 4px;background:var(--ac);display:grid;place-items:center;font-size:26px;font-weight:700;overflow:hidden;border:3px solid transparent}
+.av img{width:100%;height:100%}.seat.sp .av{border-color:#4cd964;box-shadow:0 0 12px #4cd964}
+#chat{position:relative;z-index:2;margin-top:auto;padding:0 16px;max-height:34vh;overflow-y:auto;display:flex;flex-direction:column;gap:5px;max-width:560px}
+#chat p{background:rgba(0,0,0,.5);padding:4px 10px;border-radius:12px;font-size:14px;align-self:flex-start;max-width:90%;overflow-wrap:anywhere}
+#chat b{color:var(--gd)}
+.bar{background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.bar input{flex:1;min-width:0;border:0;border-radius:99px;padding:10px 14px;font:inherit;background:rgba(255,255,255,.2);color:#fff}
+.bar button{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.2);font-size:18px}
+.bar button.off{background:#a33}
+.fl{position:fixed;bottom:90px;right:24px;font-size:34px;z-index:30;animation:up 2s forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-320px);opacity:0}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:12px;z-index:50}
+#toast[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Akah<b> Live</b></div><div class="sp"></div>
+  <span class="chip">🪙 <span id="coins">500</span></span>
+  <button class="btn o" id="lng">বাং</button>
+  <div id="auth"></div>
+  <button class="btn g" id="golive" data-i="go"></button>
+</header>
+<main>
+  <div class="tabs" id="tabs"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden data-i="none"></div>
+</main>
+
+<dialog id="dlg">
+  <h3 data-i="start_t"></h3>
+  <input type="text" id="gname" data-ph="your_name">
+  <input type="text" id="gtitle" data-ph="topic">
+  <div class="seg">
+    <label><input type="radio" name="gt" value="video" checked><span data-i="t_video"></span></label>
+    <label><input type="radio" name="gt" value="audio"><span data-i="t_audio"></span></label>
+  </div>
+  <div class="row"><button class="btn o" id="dno" data-i="cancel"></button><button class="btn" id="dyes" data-i="start"></button></div>
+</dialog>
+
+<div id="room" hidden>
+  <div id="stage"></div>
+  <div class="top"><b id="rt"></b><span class="badge" data-i="live"></span><span id="rc"></span><button class="x" id="leave">✕</button></div>
+  <div id="seats" hidden></div>
+  <div id="chat"></div>
+  <div class="bar">
+    <input id="msg" data-ph="chat_ph"><button id="send">➤</button><button id="gift">🎁</button>
+    <button id="mic">🎤</button><button id="cam">📷</button>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.5.7/dist/livekit-client.umd.js"></script>
+<script>
+var LK=window.LivekitClient;
+var $=function(i){return document.getElementById(i)};
+var P=['#d6336c','#5f3dc4','#e8590c','#1971c2','#0b7285','#862e9c'];
+var S={
+bn:{go:'লাইভ শুরু',all:'সব',video:'ভিডিও লাইভ',audio:'ভয়েস পার্টি',none:'এখন কেউ লাইভে নেই।\nপ্রথমজন হয়ে লাইভ শুরু করুন।',live:'লাইভ',host:'হোস্ট',start_t:'লাইভ শুরু করুন',topic:'বিষয়',your_name:'আপনার নাম',t_video:'🎥 ভিডিও',t_audio:'🎙️ ভয়েস',cancel:'বাতিল',start:'শুরু',chat_ph:'কিছু লিখুন…',login:'Google দিয়ে লগইন করুন',logout:'লগআউট',lowc:'কয়েন কম আছে',e_join:'রুমে ঢোকা যায়নি',e_live:'লাইভ শুরু করা যায়নি',conn:'সংযোগ হচ্ছে…'},
+en:{go:'Go Live',all:'All',video:'Video live',audio:'Voice party',none:'Nobody is live right now.\nBe the first to go live.',live:'LIVE',host:'Host',start_t:'Start a live',topic:'Topic',your_name:'Your name',t_video:'🎥 Video',t_audio:'🎙️ Voice',cancel:'Cancel',start:'Start',chat_ph:'Type something…',login:'Sign in with Google',logout:'Log out',lowc:'Not enough coins',e_join:'Could not join the room',e_live:'Could not start live',conn:'Connecting…'}
+};
+var lang=localStorage.lang||((navigator.language||'').indexOf('bn')===0?'bn':'en');
+var t=function(k){return (S[lang]&&S[lang][k])||S.en[k]||k};
+var cfg={googleClientId:null},idToken=localStorage.idt||null,me=null,coins=500,rooms=[],filter='all',room=null,rinfo=null,els=[];
+
+function toast(m){var e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(function(){e.hidden=true},3500)}
+function jwt(s){try{var b=s.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(b))))}catch(e){return null}}
+function loadMe(){
+  me=null;
+  if(idToken){var p=jwt(idToken);if(p&&p.exp*1000>Date.now())me={name:p.name||p.email,picture:p.picture};else{idToken=null;localStorage.removeItem('idt')}}
+}
+function applyLang(){
+  document.documentElement.lang=lang;$('lng').textContent=lang==='bn'?'EN':'বাং';
+  document.querySelectorAll('[data-i]').forEach(function(e){e.textContent=t(e.dataset.i)});
+  document.querySelectorAll('[data-ph]').forEach(function(e){e.placeholder=t(e.dataset.ph)});
+  drawTabs();drawGrid();drawAuth();
+}
+function drawAuth(){
+  var a=$('auth');a.innerHTML='';
+  if(me){
+    var d=document.createElement('div');d.className='me';
+    if(me.picture){var i=document.createElement('img');i.src=me.picture;i.referrerPolicy='no-referrer';d.appendChild(i)}
+    var n=document.createElement('span');n.textContent=me.name;d.appendChild(n);
+    var b=document.createElement('button');b.className='btn o';b.textContent=t('logout');
+    b.onclick=function(){idToken=null;localStorage.removeItem('idt');me=null;drawAuth()};
+    d.appendChild(b);a.appendChild(d);
+  }else if(cfg.googleClientId&&window.google&&google.accounts){
+    var g=document.createElement('div');a.appendChild(g);
+    google.accounts.id.renderButton(g,{theme:'filled_black',size:'medium',text:'signin_with'});
+  }
+}
+function initGoogle(){
+  var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';
+  s.onload=function(){
+    google.accounts.id.initialize({client_id:cfg.googleClientId,callback:function(r){idToken=r.credential;localStorage.idt=idToken;loadMe();drawAuth()}});
+    drawAuth();
+  };
+  document.head.appendChild(s);
+}
+function drawTabs(){
+  var tb=$('tabs');tb.innerHTML='';
+  ['all','video','audio'].forEach(function(k){
+    var b=document.createElement('button');b.textContent=t(k);if(k===filter)b.className='on';
+    b.onclick=function(){filter=k;drawTabs();drawGrid()};tb.appendChild(b);
+  });
+}
+function drawGrid(){
+  var g=$('grid');g.innerHTML='';
+  var l=rooms.filter(function(r){return filter==='all'||r.type===filter});
+  $('empty').hidden=l.length>0;
+  l.forEach(function(r){
+    var h=0;for(var i=0;i<r.host.length;i++)h+=r.host.charCodeAt(i);
+    var b=document.createElement('button');b.className='card';
+    b.style.background='linear-gradient(135deg,'+P[h%P.length]+',#2b2563)';
+    var big=document.createElement('div');big.className='big';big.textContent=r.host?Array.from(r.host)[0]:'?';
+    var tag=document.createElement('span');tag.className='tag';tag.textContent=(r.type==='audio'?'🎙️ ':'🎥 ')+t('live');
+    var n=document.createElement('b');n.textContent=r.host||t('host');
+    var s=document.createElement('small');s.textContent=r.title+' · 👁 '+r.viewers;
+    b.append(big,tag,n,s);b.onclick=function(){joinRoom(r)};g.appendChild(b);
+  });
+}
+async function loadRooms(){
+  try{var r=await fetch('/rooms');if(r.ok){rooms=await r.json();drawGrid()}}catch(e){}
+}
+async function api(path,body){
+  var r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  var j=await r.json().catch(function(){return{}});
+  if(!r.ok)throw new Error(j.error||r.status);return j;
+}
+function needLogin(){
+  if(cfg.googleClientId&&!me){toast(t('login'));return true}return false;
+}
+function guestName(){return ($('gname').value||'').trim()||localStorage.gname||('Guest'+(100+Math.floor(Math.random()*900)))}
+async function joinRoom(r){
+  if(needLogin())return;
+  try{
+    var j=await api('/join',{role:'viewer',room:r.room,idToken:idToken,name:guestName()});
+    await enter(j,false,r.title);
+  }catch(e){toast(t('e_join')+': '+e.message)}
+}
+$('golive').onclick=function(){
+  if(needLogin())return;
+  $('gname').hidden=!!cfg.googleClientId;$('gname').value=localStorage.gname||'';$('dlg').showModal();
+};
+$('dno').onclick=function(){$('dlg').close()};
+$('dyes').onclick=async function(){
+  var type=document.querySelector('input[name=gt]:checked').value;
+  var title=($('gtitle').value||'').trim()||(me?me.name:guestName());
+  if(!cfg.googleClientId)localStorage.gname=guestName();
+  $('dlg').close();
+  try{
+    var j=await api('/join',{role:'host',type:type,title:title,idToken:idToken,name:guestName()});
+    await enter(j,true,title);
+  }catch(e){toast(t('e_live')+': '+e.message)}
+};
+function addMsg(w,x){
+  var p=document.createElement('p'),b=document.createElement('b');b.textContent=w+': ';
+  p.appendChild(b);p.appendChild(document.createTextNode(x));$('chat').appendChild(p);$('chat').scrollTop=1e5;
+}
+function fly(e){var d=document.createElement('div');d.className='fl';d.textContent=e;document.body.appendChild(d);setTimeout(function(){d.remove()},2000)}
+function refresh(){
+  if(!room)return;
+  $('rc').textContent='👁 '+(room.remoteParticipants.size+1);
+  if(rinfo.type==='audio'){
+    var box=$('seats');box.innerHTML='';
+    [room.localParticipant].concat(Array.from(room.remoteParticipants.values())).forEach(function(p){
+      var s=document.createElement('div');s.className='seat'+(p.isSpeaking?' sp':'');
+      var av=document.createElement('div');av.className='av';
+      var pic='';try{pic=JSON.parse(p.metadata||'{}').picture}catch(e){}
+      if(pic){var im=document.createElement('img');im.src=pic;im.referrerPolicy='no-referrer';av.appendChild(im)}else av.textContent=Array.from(p.name||'?')[0];
+      var n=document.createElement('div');n.textContent=(p.isMicrophoneEnabled?'🎤 ':'🔇 ')+(p.name||'');
+      s.append(av,n);box.appendChild(s);
+    });
+  }
+  $('mic').classList.toggle('off',!room.localParticipant.isMicrophoneEnabled);
+  $('cam').classList.toggle('off',!room.localParticipant.isCameraEnabled);
+}
+async function enter(j,isHost,title){
+  rinfo={type:j.type,host:isHost};
+  $('rt').textContent=title;$('chat').innerHTML='';$('stage').innerHTML='';
+  $('seats').hidden=j.type!=='audio';
+  $('cam').hidden=!(isHost&&j.type==='video');
+  $('mic').hidden=!(isHost||j.type==='audio');
+  $('room').hidden=false;addMsg('Akah',t('conn'));
+  var r=new LK.Room({adaptiveStream:true,dynacast:true});room=r;
+  r.on(LK.RoomEvent.TrackSubscribed,function(track){
+    var e=track.attach();els.push(e);
+    if(track.kind==='video')$('stage').appendChild(e);else document.body.appendChild(e);
+  });
+  r.on(LK.RoomEvent.TrackUnsubscribed,function(track){track.detach().forEach(function(e){e.remove()})});
+  r.on(LK.RoomEvent.DataReceived,function(buf,p){
+    var x=new TextDecoder().decode(buf);addMsg((p&&p.name)||'?',x);
+    if(x.indexOf('🎁')===0)fly(x.split(' ').pop());
+  });
+  ['ParticipantConnected','ParticipantDisconnected','TrackMuted','TrackUnmuted','ActiveSpeakersChanged','LocalTrackPublished','TrackPublished'].forEach(function(n){r.on(LK.RoomEvent[n],refresh)});
+  r.on(LK.RoomEvent.Disconnected,leave);
+  await r.connect(j.url,j.token);
+  try{await r.startAudio()}catch(e){}
+  var lp=r.localParticipant;
+  if(isHost||j.type==='audio'){
+    try{await lp.setMicrophoneEnabled(isHost)}catch(e){toast('Mic: '+e.message)}
+  }
+  if(isHost&&j.type==='video'){
+    try{
+      var pub=await lp.setCameraEnabled(true);
+      if(pub&&pub.track){var v=pub.track.attach();v.muted=true;v.style.transform='scaleX(-1)';els.push(v);$('stage').appendChild(v)}
+    }catch(e){toast('Camera: '+e.message)}
+  }
+  $('chat').innerHTML='';refresh();
+}
+function leave(){
+  if(room){var r=room;room=null;try{r.disconnect()}catch(e){}}
+  els.forEach(function(e){e.remove()});els=[];
+  $('room').hidden=true;$('stage').innerHTML='';loadRooms();
+}
+async function send(x){
+  x=x.trim();if(!x||!room)return;
+  try{await room.localParticipant.publishData(new TextEncoder().encode(x),{reliable:true})}catch(e){}
+  addMsg(me?me.name:guestName(),x);$('msg').value='';
+}
+$('send').onclick=function(){send($('msg').value)};
+$('msg').onkeydown=function(e){if(e.key==='Enter')send($('msg').value)};
+$('gift').onclick=function(){
+  if(coins<10){toast(t('lowc'));return}
+  coins-=10;$('coins').textContent=coins;
+  var e=['🌹','💎','🚀','👑'][Math.floor(Math.random()*4)];fly(e);send('🎁 '+e);
+};
+$('mic').onclick=async function(){if(room){await room.localParticipant.setMicrophoneEnabled(!room.localParticipant.isMicrophoneEnabled);refresh()}};
+$('cam').onclick=async function(){if(room){await room.localParticipant.setCameraEnabled(!room.localParticipant.isCameraEnabled);refresh()}};
+$('leave').onclick=leave;
+$('lng').onclick=function(){lang=lang==='bn'?'en':'bn';localStorage.lang=lang;applyLang()};
+
+(async function(){
+  try{cfg=await (await fetch('/config')).json()}catch(e){}
+  loadMe();applyLang();loadRooms();setInterval(loadRooms,10000);
+  if(cfg.googleClientId)initGoogle();
+})();
+</script>
+</body>
+</html>
